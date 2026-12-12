@@ -17,8 +17,10 @@ jobs:
           java-version: '21'
       - name: Android SDK components
         run: |
-          yes | sdkmanager --install "platforms;android-37" "build-tools;37.0.0" > /dev/null
-          sdkmanager --list_installed | head -20
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "sdk=$SDK"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37" "build-tools;37.0.0" 2>&1 | tail -5 || true
       - uses: gradle/actions/setup-gradle@v4
       - name: Build release APK
         run: ./gradlew :myExpenses:assembleExternRelease --no-daemon --stacktrace
